@@ -1,0 +1,46 @@
+Project: Madden-style QB Decision Simulator
+
+Overview:
+This is a small browser-based simulator that mimics the pre-snap read, route progress, defensive movement and a QB's decision to throw to a receiver. It is implemented with ES6 modules and uses the HTML5 canvas for 2D rendering.
+
+How it works (high level):
+- On load the app chooses a random defensive formation and populates the dropdown with plays.
+- The user selects a play, reviews pre-snap routes and zones, then starts the play.
+- Receivers animate along sampled smooth routes (Catmull-Rom). Defenders follow assigned trajectories based on coverage type (zone, man, blitz).
+- The user selects a receiver by clicking it or pressing A/S/D/F while the play runs. When a receiver is chosen, an animated ball flies from the QB to that receiver.
+- The app computes a heuristic probability score for each receiver (separation, route verticality as a proxy for speed, and pressure near the pocket), marks which receiver is currently the best option, and reports whether the user's choice was optimal.
+- Session stats are stored in localStorage under the key `madden_qb_stats_v1`.
+
+Files and responsibilities:
+- index.html
+  - Main UI structure: controls, canvas, stats panel.
+- styles.css
+  - Basic visual styling for the field, HUD and controls.
+- main.js
+  - App orchestrator. Handles UI events, instantiates plays and defenses, performs the main animation loop, computes scoring and persists stats.
+- plays.js
+  - Play definitions and route control points (normalized). Instantiates plays with pixel positions and smooth sampling via Catmull-Rom.
+- defense.js
+  - Defensive formation definitions and behavior. Assigns man/zone/blitz behaviors and creates planned defender trajectories that run during the play.
+- renderer.js
+  - Canvas drawing: field, routes, players, coverage zones, ball and timeline. Provides pre-snap and running render modes.
+- audio.js
+  - Loads local audio assets (`audio/pass_play_call.mp3` and `audio/motivational_rock_music.mp3`) if present. Provides play/toggle functions and fallbacks.
+- utils.js
+  - Lightweight helper functions (lerp, distance, random choice, etc.).
+- audio/README_PLACE_AUDIO.txt
+  - Instructions where to place the two MP3 files.
+- PROJECT_DESCRIPTION.txt
+  - This file (project description and file mapping).
+
+How to run locally:
+1. Place the audio files under `audio/` if you have them (files: `pass_play_call.mp3`, `motivational_rock_music.mp3`).
+2. Open `index.html` in a modern browser.
+3. Interact with the UI: choose a play, press Start, and pick a receiver.
+
+Notes and possible improvements:
+- The probability model is heuristic and intentionally simple — it can be improved using receiver speed attributes, route timing, and a more sophisticated pressure model.
+- The defender planned trajectories are simple patterns that approximate blitz/man/zone; they can be replaced with playbook-specific defender routes for enhanced realism.
+- Audio requires user gesture in many browsers to start autoplay; click the page or press Start to permit audio.
+
+If you want any part of the logic made more realistic (pass-rush model, NCAA/NFL attribute-based probabilities, or per-play defender assignments based on playbook files) I can implement it next.
